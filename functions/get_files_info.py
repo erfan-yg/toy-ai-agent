@@ -11,7 +11,19 @@ def get_files_info(working_directory:str, directory: str =".") -> str:
         if not os.path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
 
-        return f'Success: "{directory}" is within the working directory'
+        lines = []
+        for i in os.listdir(target_dir):
+            
+            item_path = os.path.join(target_dir, i)
+            
+            is_file_dir = os.path.isdir(item_path)
+            file_size = os.path.getsize(item_path)
+            
+            lines.append(f"- {i}: file_size:{file_size} bytes, is_dir={is_file_dir}")
+        
+        return "\n".join(lines)
+        
+
     
     except Exception as error:
         return f'Error: "{error}"'
