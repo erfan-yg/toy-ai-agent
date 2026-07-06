@@ -2,6 +2,7 @@ import os
 import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
+from .config import SYSTEM_PROMPT
 
 load_dotenv()
 
@@ -25,6 +26,10 @@ def main():
 
     messages =[
         {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        }
+        ,{
             "role" : "user",
             "content": args.user_prompt
         }
