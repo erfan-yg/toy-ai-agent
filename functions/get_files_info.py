@@ -22,8 +22,6 @@ def get_files_info(working_directory:str, directory: str =".") -> str:
             lines.append(f"- {i}: file_size:{file_size} bytes, is_dir={is_file_dir}")
         
         return "\n".join(lines)
-        
-
     
     except Exception as error:
         return f'Error: "{error}"'
