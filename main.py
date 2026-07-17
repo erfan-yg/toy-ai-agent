@@ -4,6 +4,8 @@ import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from .config import SYSTEM_PROMPT, available_functions
+from .call_function import call_function
+
 
 load_dotenv()
 
@@ -37,18 +39,31 @@ def main():
     ] 
 
 
-    response =clinet.chat.completions.create(
+    response = clinet.chat.completions.create(
         model="openrouter/free",
         messages=messages,
         tools=available_functions
     )
+    
     if response.usage is None:
         raise RuntimeError("Connection Error, no usage property")
     
     message = response.choices[0].message
-    for tool_call in message.tool_calls:
-        function_args = json.loads(tool_call.function.arguments or "{}")
-        print(f"Calling function: {tool_call.function.name}({function_args})")
+    
+    
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            
+            result_message = call_function(tool_call, verbose=args.verbose)
+            
+            
+            if not result_message.get("content"):
+                raise ValueError(f"Function {tool_call.function.name} returned an empty result.")
+            
+            
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+    
 
     prompt_tokens = response.usage.prompt_tokens
     completion_tokens = response.usage.completion_tokens
